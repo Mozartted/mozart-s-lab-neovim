@@ -25,6 +25,10 @@ end, { expr = true })
 -- Split window
 keymap.set("n", "ss", ":split<Return>", opts)
 keymap.set("n", "sv", ":vsplit<Return>", opts)
+
+-- Move selected line up and down by one
+keymap.set("v", "J", ":m '>+1<CR>gv=gv", opts)
+keymap.set("v", "K", ":m '<-2<CR>gv=gv", opts)
 -- Move window
 keymap.set("n", "sh", "<C-w>h")
 keymap.set("n", "sk", "<C-w>k")
@@ -42,9 +46,12 @@ keymap.set("n", "<C-q>", ":bdelete<Return>", { remap = true, silent = true })
 keymap.set("n", "<leader>aa", "<cmd>%y+<CR>", { remap = true, silent = true }) -- Copy all
 -- keymap.set("n", "<C-r>", ":u<Return>");
 
+keymap.set("t", "<esc>", [[<C-\><C-n>]])
+keymap.set("n", "<leader>tt", ":terminal<Return>", { silent = true })
+
 -- save files
-keymap.set("n", "<C-s>", ":w<Return>")
-keymap.set("n", "<C-z>", ":u<Return>")
+keymap.set("n", "<C-s>", ":w<Return>", { silent = true })
+keymap.set("n", "<C-z>", ":u<Return>", { silent = true })
 --
 keymap.set("n", "<leader>gn", function()
   -- require("telescope.builtin").lsp_document_symbols({ symbols = { "method", "function" } })
@@ -55,7 +62,9 @@ end, opts)
 -- -- Telescope configs
 -- keymap.set("n", "<leader>fw", "<cmd>Telescope live_grep<CR>", { desc = "telescope live grep" })
 keymap.set("n", "<leader>fw", LazyVim.pick("live_grep"), { desc = "Grep (Root Dir)" })
-keymap.set("n", "<leader>fW", LazyVim.pick("live_grep", { root = false }), { desc = "Grep (cwd)" })
+keymap.set("n", "<leader>fw", LazyVim.pick("live_grep"), { desc = "Grep (Root Dir)" })
+keymap.set("n", "<leader>dc", vim.diagnostic.setloclist, { desc = "Open diagnostics list" })
+-- keymap.set("n", "<leader>fW", LazyVim.pick("live_grep", { root = false }), { desc = "Grep (cwd)" })
 -- keymap.set("n", "<leader>fb", "<cmd>Telescope buffers<CR>", { desc = "telescope find buffers" })
 -- keymap.set("n", "<leader>fh", "<cmd>Telescope help_tags<CR>", { desc = "telescope help page" })
 -- keymap.set("n", "<leader>ma", "<cmd>Telescope marks<CR>", { desc = "telescope find marks" })

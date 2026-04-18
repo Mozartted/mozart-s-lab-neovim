@@ -5,24 +5,35 @@ local highlight = {
 
 return {
   {
+    "akinsho/flutter-tools.nvim",
+    lazy = false,
+    dependencies = {
+      "nvim-lua/plenary.nvim",
+      "stevearc/dressing.nvim", -- optional for vim.ui.select
+    },
+    config = function()
+      require("flutter-tools").setup({})
+    end,
+  },
+  {
     "smjonas/inc-rename.nvim",
     cmd = "IncRename",
     config = true,
   },
-  {
-    "lukas-reineke/indent-blankline.nvim",
-    main = "ibl",
-    ---@module "ibl"
-    ---@type ibl.config
-    opts = {
-      indent = { highlight = highlight, char = "" },
-      whitespace = {
-        highlight = highlight,
-        remove_blankline_trail = false,
-      },
-      scope = { enabled = false },
-    },
-  },
+  -- {
+  --   "lukas-reineke/indent-blankline.nvim",
+  --   main = "ibl",
+  --   ---@module "ibl"
+  --   ---@type ibl.config
+  --   opts = {
+  --     indent = { highlight = highlight, char = "" },
+  --     whitespace = {
+  --       highlight = highlight,
+  --       remove_blankline_trail = false,
+  --     },
+  --     scope = { enabled = false },
+  --   },
+  -- },
   {
     "folke/ts-comments.nvim",
     opts = {},
@@ -121,7 +132,7 @@ return {
   --     })
   --   end,
   -- },
-  -- RUST RELATED 👇
+  -- RUST/C++ RELATED 👇
   {
     "mfussenegger/nvim-dap",
     config = function()
@@ -139,6 +150,43 @@ return {
         dapui.close()
       end
     end,
+    opts = function()
+      local dap = require("dap")
+      if not dap.adapters["codelldb"] then
+        require("dap").adapters["codelldb"] = {
+          type = "server",
+          host = "localhost",
+          port = "${port}",
+          executable = {
+            command = "codelldb",
+            args = {
+              "--port",
+              "${port}",
+            },
+          },
+        }
+      end
+      for _, lang in ipairs({ "c", "cpp" }) do
+        dap.configurations[lang] = {
+          {
+            type = "codelldb",
+            request = "launch",
+            name = "Launch file",
+            program = function()
+              return vim.fn.input("Path to executable: ", vim.fn.getcwd() .. "/", "file")
+            end,
+            cwd = "${workspaceFolder}",
+          },
+          {
+            type = "codelldb",
+            request = "attach",
+            name = "Attach to process",
+            pid = require("dap.utils").pick_process,
+            cwd = "${workspaceFolder}",
+          },
+        }
+      end
+    end,
   },
 
   {
@@ -147,5 +195,28 @@ return {
     config = function()
       require("dapui").setup()
     end,
+  },
+
+  {
+    "linux-cultist/venv-selector.nvim",
+    dependencies = { "neovim/nvim-lspconfig", "nvim-telescope/telescope.nvim", "mfussenegger/nvim-dap-python" },
+    opts = {
+      -- Your options go here
+      -- name = "venv",
+      -- auto_refresh = false
+    },
+    config = {
+      require("venv-selector").setup({
+        anaconda_base_path = "/opt/anaconda3",
+        anaconda_envs_path = "/opt/anaconda3/envs",
+      }),
+    },
+    event = "VeryLazy", -- Optional: needed only if you want to type `:VenvSelect` without a keymapping
+    keys = {
+      -- Keymap to open VenvSelector to pick a venv.
+      { "<leader>vs", "<cmd>VenvSelect<cr>" },
+      -- Keymap to retrieve the venv from a cache (the one previously used for the same project directory).
+      { "<leader>vc", "<cmd>VenvSelectCached<cr>" },
+    },
   },
 }

@@ -14,7 +14,7 @@ return {
       show_close_icon = true,
       separator_style = "slope",
       -- separator_style = "slant",
-      always_show_bufferline = true,
+      always_show_bufferline = false,
       -- auto_toggle_bufferline = true,
       diagnostics_indicator = function(count, level, diagnostics_dict, context)
         local icon = level:match("error") and " " or " "
